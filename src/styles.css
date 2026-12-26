@@ -54,6 +54,7 @@ body {
 button {
   font: inherit;
   color: inherit;
+  touch-action: manipulation;
 }
 
 button:focus-visible {
@@ -481,6 +482,27 @@ kbd {
   background: linear-gradient(160deg, rgba(5, 17, 22, 0.55), rgba(4, 13, 17, 0.4));
   backdrop-filter: blur(12px);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
+}
+
+.touch-card {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 16px;
+  max-width: 560px;
+  margin-top: 20px;
+  padding: 13px 16px 13px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(5, 17, 22, 0.55), rgba(4, 13, 17, 0.4));
+  backdrop-filter: blur(12px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
+}
+
+body.has-touch .controls-card {
+  display: none;
+}
+
+body.has-touch .touch-card {
+  display: grid;
 }
 
 .control-row {
