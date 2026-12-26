@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#071318" />
     <meta
       name="description"
@@ -31,6 +31,12 @@
         </div>
         <div class="topbar-right">
           <span class="topbar-tag">PROCEDURAL · THREE.JS</span>
+          <button id="pause-toggle" class="icon-btn" type="button" aria-label="Pause patrol" title="Pause (P)" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+              <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+            </svg>
+          </button>
           <button id="sound-toggle" class="icon-btn" type="button" aria-label="Mute sound" title="Sound (M)">
             <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" />
@@ -99,6 +105,25 @@
             <div class="control-row">
               <span class="keys"><kbd>P</kbd><kbd>M</kbd></span>
               <span class="control-label">Pause <i>·</i> mute</span>
+            </div>
+          </div>
+
+          <div class="touch-card" aria-label="Touch controls">
+            <div class="control-row">
+              <span class="keys"><kbd class="wide">STICK</kbd></span>
+              <span class="control-label">Drag to turn, climb &amp; dive</span>
+            </div>
+            <div class="control-row">
+              <span class="keys"><kbd class="wide">FIRE</kbd></span>
+              <span class="control-label">Fire cannon <i>·</i> every 5th is a rocket</span>
+            </div>
+            <div class="control-row">
+              <span class="keys"><kbd class="wide">BOOST</kbd></span>
+              <span class="control-label">Afterburner</span>
+            </div>
+            <div class="control-row">
+              <span class="keys"><kbd class="wide">PAUSE</kbd></span>
+              <span class="control-label">Top right <i>·</i> tap a number to change level</span>
             </div>
           </div>
         </div>
@@ -196,13 +221,17 @@
         </div>
       </section>
 
-      <!-- TOUCH CONTROLS (shown only on touch devices) -->
+      <!-- TOUCH CONTROLS (shown only on touch devices while flying) -->
       <div id="touch-ui" class="touch-ui" aria-hidden="true">
-        <div class="touch-pad">
-          <button class="touch-btn touch-up" data-control="up" type="button" aria-label="Climb">▲</button>
-          <button class="touch-btn touch-left" data-control="left" type="button" aria-label="Bank left">◀</button>
-          <button class="touch-btn touch-down" data-control="down" type="button" aria-label="Dive">▼</button>
-          <button class="touch-btn touch-right" data-control="right" type="button" aria-label="Bank right">▶</button>
+        <div id="touch-stick" class="touch-stick" role="group" aria-label="Flight stick: drag to turn, climb and dive">
+          <div class="stick-ring" aria-hidden="true">
+            <span class="stick-arrow stick-arrow-up">▲</span>
+            <span class="stick-arrow stick-arrow-right">▶</span>
+            <span class="stick-arrow stick-arrow-down">▼</span>
+            <span class="stick-arrow stick-arrow-left">◀</span>
+            <span id="stick-knob" class="stick-knob"></span>
+          </div>
+          <span class="stick-label">STEER</span>
         </div>
         <div class="touch-actions">
           <button class="touch-btn touch-boost" data-control="boost" type="button" aria-label="Afterburner">BOOST</button>

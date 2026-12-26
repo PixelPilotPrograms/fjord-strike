@@ -21,6 +21,7 @@ Optional URL parameters:
 
 - `?level=0` starts on a chosen visual level (0–9).
 - `?level=6&play=1` starts a run right away.
+- `?touch=1` shows the mobile controls on any browser.
 
 ## Controls
 
@@ -36,7 +37,7 @@ Optional URL parameters:
 | `M` | Mute sound |
 | `Enter` | Start a run, retry, or resume from pause |
 
-On touch screens, on-screen buttons for turning, climb/dive, boost and fire appear automatically.
+On touch screens, mobile controls appear automatically while you fly: a thumb stick on the left (drag to bank, climb and dive), FIRE and BOOST buttons on the right, and a pause button in the top bar. Add `?touch=1` to the URL to show them on any browser.
 
 ## Gameplay
 
