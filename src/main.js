@@ -29,6 +29,7 @@ const el = {
   gameover: $('gameover'),
   startBtn: $('start-btn'),
   soundToggle: $('sound-toggle'),
+  pauseToggle: $('pause-toggle'),
   againBtn: $('again-btn'),
   resumeBtn: $('resume-btn'),
   restartPauseBtn: $('restart-pause-btn'),
@@ -74,10 +75,15 @@ const el = {
   overSub: $('over-sub'),
   newBest: $('new-best'),
   toastLayer: $('toast-layer'),
+  touchStick: $('touch-stick'),
+  stickKnob: $('stick-knob'),
 };
 
+// Touch controls show on phones and tablets. Add ?touch=1 to force them on any browser.
 const hasTouch =
-  window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
+  params.get('touch') === '1' ||
+  window.matchMedia('(pointer: coarse)').matches ||
+  (navigator.maxTouchPoints || 0) > 0;
 if (hasTouch) document.body.classList.add('has-touch');
 
 // ---------------------------------------------------------------------------
@@ -222,6 +228,8 @@ function applyMode(mode) {
   el.app.dataset.mode = mode;
   el.menu.setAttribute('aria-hidden', mode === 'menu' ? 'false' : 'true');
   el.hud.setAttribute('aria-hidden', mode === 'playing' || mode === 'paused' ? 'false' : 'true');
+  el.pauseToggle.hidden = mode !== 'playing';
+  if (mode !== 'playing') resetStick();
 }
 
 function hideTargets() {
@@ -626,6 +634,7 @@ function releaseControls() {
   if (!game) return;
   for (const key of Object.keys(game.controls)) game.controls[key] = false;
   document.querySelectorAll('.touch-btn.is-down').forEach((b) => b.classList.remove('is-down'));
+  resetStick();
 }
 
 // Prefer the physical-key code, but fall back to key for tools and virtual keyboards that leave code empty.
@@ -725,12 +734,14 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) releaseControls();
 });
 
-// Touch / pointer buttons.
+// Touch hold buttons: fire and afterburner. Each finger keeps its own button.
 document.querySelectorAll('.touch-btn').forEach((btn) => {
   const ctrl = btn.dataset.control;
+  let activePointer = null;
   const press = (e) => {
     e.preventDefault();
     if (!game || game.mode !== 'playing') return;
+    activePointer = e.pointerId;
     game.controls[ctrl] = true;
     btn.classList.add('is-down');
     try {
@@ -739,7 +750,9 @@ document.querySelectorAll('.touch-btn').forEach((btn) => {
       /* not fatal */
     }
   };
-  const release = () => {
+  const release = (e) => {
+    if (e && activePointer !== null && e.pointerId !== undefined && e.pointerId !== activePointer) return;
+    activePointer = null;
     if (game) game.controls[ctrl] = false;
     btn.classList.remove('is-down');
   };
@@ -749,6 +762,80 @@ document.querySelectorAll('.touch-btn').forEach((btn) => {
   btn.addEventListener('lostpointercapture', release);
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
 });
+
+// Left thumb stick: drag to bank, climb and dive.
+let stickPointer = null;
+let stickRadius = 1;
+
+function positionStick(dx, dy) {
+  if (!el.stickKnob) return;
+  el.stickKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+}
+
+function setStickAxes(dx, dy) {
+  if (!game) return;
+  const dead = stickRadius * 0.24;
+  game.controls.left = dx < -dead;
+  game.controls.right = dx > dead;
+  game.controls.up = dy < -dead;
+  game.controls.down = dy > dead;
+}
+
+function resetStick() {
+  stickPointer = null;
+  if (el.touchStick) el.touchStick.classList.remove('is-active');
+  positionStick(0, 0);
+  if (game) {
+    game.controls.left = false;
+    game.controls.right = false;
+    game.controls.up = false;
+    game.controls.down = false;
+  }
+}
+
+function readStick(e) {
+  const rect = el.touchStick.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  stickRadius = rect.width * 0.31;
+  let dx = e.clientX - cx;
+  let dy = e.clientY - cy;
+  const len = Math.hypot(dx, dy);
+  if (len > stickRadius) {
+    dx = (dx / len) * stickRadius;
+    dy = (dy / len) * stickRadius;
+  }
+  positionStick(dx, dy);
+  setStickAxes(dx, dy);
+}
+
+if (el.touchStick) {
+  el.touchStick.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!game || game.mode !== 'playing' || stickPointer !== null) return;
+    stickPointer = e.pointerId;
+    el.touchStick.classList.add('is-active');
+    try {
+      el.touchStick.setPointerCapture(e.pointerId);
+    } catch {
+      /* not fatal */
+    }
+    readStick(e);
+  });
+  el.touchStick.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== stickPointer) return;
+    e.preventDefault();
+    readStick(e);
+  });
+  const endStick = (e) => {
+    if (e.pointerId !== stickPointer) return;
+    resetStick();
+  };
+  el.touchStick.addEventListener('pointerup', endStick);
+  el.touchStick.addEventListener('pointercancel', endStick);
+  el.touchStick.addEventListener('lostpointercapture', endStick);
+  el.touchStick.addEventListener('contextmenu', (e) => e.preventDefault());
+}
 
 function toggleMute() {
   if (!game) return;
@@ -761,6 +848,11 @@ function toggleMute() {
 }
 
 el.soundToggle.addEventListener('click', toggleMute);
+el.pauseToggle.addEventListener('click', () => {
+  if (!game) return;
+  game.pause();
+  el.pauseToggle.blur();
+});
 el.startBtn.addEventListener('click', startGame);
 el.againBtn.addEventListener('click', startGame);
 el.resumeBtn.addEventListener('click', () => game && game.resume());
