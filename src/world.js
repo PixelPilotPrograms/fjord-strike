@@ -250,7 +250,7 @@ void main() {
   // Sun glitter: broad path plus HDR sparkles.
   float sunDot = max(dot(R, uSunDir), 0.0);
   float g1 = vnoise(wp.xz * 0.75 + vec2(uTime * 1.7, -uTime * 1.1));
-  float g2 = vnoise(wp.xz * 2.30 - vec2(uTime * 2.2, -uTime * 1.4));
+  float g2 = vnoise(wp.xz * 2.30 - vec2(uTime * 2.2, uTime * 1.4));
   float glitter = smoothstep(0.80, 0.97, g1 * 0.62 + g2 * 0.46) * pow(sunDot, 14.0);
   glitter *= 1.0 - smoothstep(600.0, 2500.0, dist);
   col += vec3(8.0, 3.8, 1.6) * pow(sunDot, 640.0) * 3.0 * shadow;
