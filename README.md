@@ -4,6 +4,10 @@ A procedural browser jet-combat game built with Three.js. It follows the worked 
 
 Everything in the scene is generated at runtime: the terrain, pines, sky, water, jet, drones, particles, sound and post effects. There are no 3D models, texture images or audio files. The UI fonts come from Fontsource npm packages and are bundled by Vite.
 
+## Play online
+
+Open **https://pixelpilotprograms.github.io/fjord-strike/** in a browser with WebGL 2. GitHub Pages serves the game. A GitHub Actions workflow builds and deploys it from `main` on every push.
+
 ## Run it
 
 You need Node.js and npm.
@@ -81,6 +85,8 @@ src/config.js         constants, level descriptions and palette
 src/styles.css        base UI styles: stage, top bar, menu and in-flight HUD
 src/styles-ui.css     level dock, overlays, toasts, touch controls, animations and responsive layout
 public/favicon.svg    site icon
+vite.config.js        Vite config with a relative base for GitHub Pages
+.github/workflows/deploy.yml  builds the game and deploys it to GitHub Pages
 ```
 
 ## Credits
