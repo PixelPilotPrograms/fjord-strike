@@ -77,7 +77,8 @@ src/shaderChunks.js   shared GLSL noise, fjord math, clouds and sky reflection
 src/noise.js          seeded noise and terrain height functions
 src/audio.js          procedural Web Audio sound
 src/config.js         constants, level descriptions and palette
-src/styles.css        UI styles, animations and responsive layout
+src/styles.css        base UI styles: stage, top bar, menu and in-flight HUD
+src/styles-ui.css     level dock, overlays, toasts, touch controls, animations and responsive layout
 public/favicon.svg    site icon
 ```
 
