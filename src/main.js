@@ -7,6 +7,7 @@ import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import './styles.css';
+import './styles-ui.css';
 import { LEVELS, LEVEL_COUNT } from './config.js';
 import { clamp, valleyCenter, valleyWidth } from './noise.js';
 import { FjordStrike } from './game.js';
